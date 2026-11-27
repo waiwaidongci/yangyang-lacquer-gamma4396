@@ -15,3 +15,13 @@ class RunStatus(StrEnum):
 class Decision(StrEnum):
     APPROVED = 'approved'
     REJECTED = 'rejected'
+
+
+class SheetKind(StrEnum):
+    SHARE = 'share'
+    ADJUSTMENT = 'adjustment'
+
+
+class SheetStatus(StrEnum):
+    DRAFT = 'draft'
+    SIGNED = 'signed'

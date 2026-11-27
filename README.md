@@ -25,6 +25,15 @@ API 默认监听 `127.0.0.1:19344`。接口文档在 `/api/docs`，机器可读�
 3. `POST /api/runs` 提交 `dataset_id`、`label` 和可选的 `settings`。响应包含运行 ID 及最终状态。`GET /api/runs/{id}` 返回业务指标、表格或失败原因。
 4. 负责人调用 `POST /api/runs/{id}/review`，提交 `decision`（`approved` 或 `rejected`）和 `note`。批准后可通过 `GET /api/runs/{id}/export/{table_key}` 下载业务表。表名和字段从运行结果取得。
 
+## 返工多等工时分摊
+
+补漆返工的多等工时按膜厚、温度、湿度三项实测条件分摊，模型在开单时从某次成功运行冻结，晚到实测仍按原模型重算。
+
+1. `POST /api/allocations` 提交 `rework_id`、`run_id`、完整 `preset` 预设工况与可选 `measured` 实测，生成草稿分摊单；响应含每个因子在 6 种代入顺序下的边际工时与两位小数份额。
+2. `POST /api/allocations/{rework_id}/backfill` 补录实测。草稿未签收时作废旧单并升版新单；已签收时按「新份额 − 累计签收份额」生成补扣单。
+3. 负责人 `POST /api/allocations/{sheet_id}/sign` 签收留证，已签单据不可改动。`GET /api/allocations` 与 `GET /api/allocations/{sheet_id}` 查询，读者只见已签收的当前单。
+4. 负责人 `POST /api/allocations/settle` 凭 `idempotency_key` 结算，重试同键不重复开单；`GET /api/allocations/settlement/export` 导出已签单据的结算 CSV，可按 `bill_no` 过滤。
+
 ## 代码与配置
 
 - `backend/src/domain` 实现数据规范、模拟样本和业务算法。
